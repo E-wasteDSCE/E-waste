@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Smart E-Waste Insight</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Open+Sans&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: linear-gradient(135deg, #e5fbe5 0%, #d1f1e0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1rem;
+    }
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    h2 {
+      color: #025464;
+      font-family: 'Poppins', sans-serif;
+      margin-bottom: 1.5rem;
+      font-size: 1.8rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 0.75rem;
+      padding-right: 2.5rem; /* Space for eye button */
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      font-size: 1rem;
+      box-sizing: border-box;
+      transition: border-color 0.3s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #025464;
+    }
+    input.valid {
+      border-color: #28a745;
+    }
+    input.invalid {
+      border-color: #dc3545;
+    }
+    .password-field {
+      position: relative;
+    }
+    .show-password-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #666;
+      font-size: 1rem;
+      padding: 0;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .show-password-btn:hover {
+      color: #025464;
+    }
+    .password-feedback {
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      min-height: 1rem;
+    }
+    .password-feedback.match {
+      color: #28a745;
+    }
+    .password-feedback.no-match {
+      color: #dc3545;
+    }
+    .password-strength {
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      color: #666;
+      min-height: 1rem;
+    }
+    .password-strength.weak { color: #dc3545; }
+    .password-strength.fair { color: #ffc107; }
+    .password-strength.good { color: #17a2b8; }
+    .password-strength.strong { color: #28a745; }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background: linear-gradient(135deg, #025464 0%, #034a5a 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(2, 84, 100, 0.3);
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .toggle {
+      margin-top: 1.5rem;
+      color: #025464;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+    .toggle:hover {
+      color: #034a5a;
+    }
+    .status {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      display: none;
+      font-size: 0.9rem;
+    }
+    .success { 
+      background: #d4edda; 
+      color: #155724; 
+      border-left: 4px solid #28a745;
+    }
+    .error { 
+      background: #f8d7da; 
+      color: #721c24; 
+      border-left: 4px solid #dc3545;
+    }
+    .loading { 
+      background: #fff3cd; 
+      color: #856404; 
+      border-left: 4px solid #ffc107;
+    }
+    
+    /* Hide debug section in production */
+    .debug {
+      display: none;
+    }
+    
+    /* Show debug only when explicitly enabled */
+    .debug.show {
+      display: block;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      text-align: left;
+      border: 1px solid #ddd;
+    }
+    
+    .test-btn {
+      background: #6c757d;
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 0.25rem;
+      font-size: 0.8rem;
+    }
+    
+    .enable-debug {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #ccc;
+      font-size: 0.7rem;
+      cursor: pointer;
+      padding: 0;
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="form-title">Login</h2>
+    
+    <form id="authForm" onsubmit="return false;">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required />
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input type="password" id="password" placeholder="Enter your password" required />
+          <button type="button" class="show-password-btn" onclick="togglePassword('password')" title="Show/Hide Password">👁️</button>
+        </div>
+        <!-- Password strength only shows during registration -->
+        <div class="password-strength" id="passwordStrength"></div>
+      </div>
+      
+      <!-- Confirm Password Field (only shown during registration) -->
+      <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="password-field">
+          <input type="password" id="confirmPassword" placeholder="Confirm your password" />
+          <button type="button" class="show-password-btn" onclick="togglePassword('confirmPassword')" title="Show/Hide Password">👁️</button>
+        </div>
+        <div class="password-feedback" id="passwordFeedback"></div>
+      </div>
+      
+      <div class="form-group" id="nameGroup" style="display: none;">
+        <label for="name">Full Name (Optional)</label>
+        <input type="text" id="name" placeholder="Enter your full name" />
+      </div>
+      
+      <button type="button" onclick="submitForm()" id="submitBtn">Login</button>
+    </form>
+    
+    <div class="toggle" onclick="toggleForm()">Not registered? Sign up here</div>
+    
+    <div id="status" class="status"></div>
+    
+    <!-- Hidden Debug Section (only shown when enabled) -->
+    <div class="debug" id="debugSection">
+      <strong>Debug EmailJS:</strong><br>
+      <button class="test-btn" onclick="testEmailWithHardcoded()">Test Hardcoded Email</button>
+      <button class="test-btn" onclick="testEmailWithInput()">Test Input Email</button>
+      <div id="debugOutput" style="margin-top: 0.5rem; font-size: 0.7rem;"></div>
+    </div>
+    
+    <!-- Developer Debug Toggle (hidden in production) -->
+    <button class="enable-debug" onclick="toggleDebug()" title="Enable Debug Mode">🔧</button>
+  </div>
+
+  <!-- EmailJS Script -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  
+  <script>
+    // ⚠️ REPLACE WITH YOUR ACTUAL EMAILJS VALUES
+    const EMAILJS_CONFIG = {
+      PUBLIC_KEY: 'kjSCTH3v_7RWORmlQ',        
+      SERVICE_ID: 'service_9537365',        
+      WELCOME_TEMPLATE_ID: 'template_b94t767' 
+    };
+
+    let isLogin = true;
+    let debugEnabled = false;
+
+    // Initialize EmailJS
+    (function() {
+      if (typeof emailjs !== 'undefined') {
+        emailjs.init({ publicKey: EMAILJS_CONFIG.PUBLIC_KEY });
+        console.log('✅ EmailJS initialized');
+      } else {
+        console.error('❌ EmailJS not loaded');
+      }
+    })();
+
+    function toggleDebug() {
+      debugEnabled = !debugEnabled;
+      const debugSection = document.getElementById('debugSection');
+      if (debugEnabled) {
+        debugSection.classList.add('show');
+        updateDebugOutput('Debug mode enabled');
+      } else {
+        debugSection.classList.remove('show');
+      }
+    }
+
+    function updateDebugOutput(message) {
+      if (debugEnabled) {
+        const debugDiv = document.getElementById('debugOutput');
+        if (debugDiv) {
+          debugDiv.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+        }
+      }
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users') || '{}');
+    }
+    
+    function setUsers(users) {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    function showStatus(message, type) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = `status ${type}`;
+      status.style.display = 'block';
+      
+      if (type !== 'loading') {
+        setTimeout(() => {
+          status.style.display = 'none';
+        }, 6000);
+      }
+    }
+
+    function toggleForm() {
+      isLogin = !isLogin;
+      const formTitle = document.getElementById('form-title');
+      const submitBtn = document.getElementById('submitBtn');
+      const toggle = document.querySelector('.toggle');
+      const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
+      const nameGroup = document.getElementById('nameGroup');
+      const passwordStrength = document.getElementById('passwordStrength');
+      
+      if (isLogin) {
+        formTitle.textContent = 'Login';
+        submitBtn.textContent = 'Login';
+        toggle.textContent = 'Not registered? Sign up here';
+        confirmPasswordGroup.style.display = 'none';
+        nameGroup.style.display = 'none';
+        passwordStrength.style.display = 'none'; // Hide strength indicator during login
+      } else {
+        formTitle.textContent = 'Register';
+        submitBtn.textContent = 'Register';
+        toggle.textContent = 'Already registered? Login here';
+        confirmPasswordGroup.style.display = 'block';
+        nameGroup.style.display = 'block';
+        passwordStrength.style.display = 'block'; // Show strength indicator during registration
+      }
+      
+      clearForm();
+    }
+
+    function clearForm() {
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('confirmPassword').value = '';
+      document.getElementById('name').value = '';
+      document.getElementById('passwordFeedback').textContent = '';
+      document.getElementById('passwordStrength').textContent = '';
+      clearValidationClasses();
+    }
+
+    function clearValidationClasses() {
+      const inputs = document.querySelectorAll('input');
+      inputs.forEach(input => {
+        input.classList.remove('valid', 'invalid');
+      });
+    }
+
+    function togglePassword(fieldId) {
+      const field = document.getElementById(fieldId);
+      const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
+      field.setAttribute('type', type);
+      
+      // Update button icon
+      const button = field.nextElementSibling;
+      button.textContent = type === 'password' ? '👁️' : '🙈';
+    }
+
+    // Password validation setup
+    function setupPasswordValidation() {
+      const passwordField = document.getElementById('password');
+      const confirmPasswordField = document.getElementById('confirmPassword');
+      const passwordFeedback = document.getElementById('passwordFeedback');
+      const passwordStrength = document.getElementById('passwordStrength');
+
+      // Password strength checker (only during registration)
+      passwordField.addEventListener('input', function() {
+        if (!isLogin) { // Only check strength during registration
+          const password = this.value;
+          let strength = '';
+          let strengthClass = '';
+          
+          if (password.length === 0) {
+            strength = '';
+          } else if (password.length < 6) {
+            strength = '⚠️ Too short (minimum 6 characters)';
+            strengthClass = 'weak';
+          } else if (password.length < 8) {
+            strength = '🔶 Fair strength';
+            strengthClass = 'fair';
+          } else if (password.match(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)) {
+            strength = '✅ Strong password';
+            strengthClass = 'strong';
+          } else {
+            strength = '🔶 Good password';
+            strengthClass = 'good';
+          }
+          
+          passwordStrength.textContent = strength;
+          passwordStrength.className = `password-strength ${strengthClass}`;
+        }
+        
+        // Check confirm password if it has value
+        if (confirmPasswordField.value && !isLogin) {
+          checkPasswordMatch();
+        }
+      });
+
+      // Confirm password checker
+      confirmPasswordField.addEventListener('input', function() {
+        if (!isLogin) {
+          checkPasswordMatch();
+        }
+      });
+    }
+
+    function checkPasswordMatch() {
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const feedback = document.getElementById('passwordFeedback');
+      const confirmField = document.getElementById('confirmPassword');
+      
+      if (confirmPassword === '') {
+        feedback.textContent = '';
+        confirmField.classList.remove('valid', 'invalid');
+        return false;
+      }
+      
+      if (password === confirmPassword) {
+        feedback.textContent = '✅ Passwords match';
+        feedback.className = 'password-feedback match';
+        confirmField.classList.remove('invalid');
+        confirmField.classList.add('valid');
+        return true;
+      } else {
+        feedback.textContent = '❌ Passwords do not match';
+        feedback.className = 'password-feedback no-match';
+        confirmField.classList.remove('valid');
+        confirmField.classList.add('invalid');
+        return false;
+      }
+    }
+
+    function validateRegistrationForm() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showStatus('Please enter a valid email address', 'error');
+        return false;
+      }
+      
+      // Password length validation
+      if (password.length < 6) {
+        showStatus('Password must be at least 6 characters long', 'error');
+        return false;
+      }
+      
+      // Password match validation
+      if (password !== confirmPassword) {
+        showStatus('Passwords do not match', 'error');
+        document.getElementById('confirmPassword').focus();
+        return false;
+      }
+      
+      return true;
+    }
+
+    // Test functions (only available when debug is enabled)
+    async function testEmailWithHardcoded() {
+      if (!debugEnabled) return;
+      
+      console.log('🧪 Testing with hardcoded email...');
+      updateDebugOutput('Testing with hardcoded email');
+      showStatus('Testing with hardcoded email...', 'loading');
+      
+      const templateParams = {
+        to_email: 'test@example.com',
+        user_name: 'Test User',
+        user_email: 'test@example.com',
+        login_time: new Date().toLocaleString()
+      };
+      
+      try {
+        const result = await emailjs.send(
+          EMAILJS_CONFIG.SERVICE_ID,
+          EMAILJS_CONFIG.WELCOME_TEMPLATE_ID,
+          templateParams
+        );
+        
+        console.log('✅ Success:', result);
+        updateDebugOutput(`SUCCESS: ${result.status}`);
+        showStatus('Hardcoded test successful!', 'success');
+        
+      } catch (error) {
+        console.error('❌ Error:', error);
+        updateDebugOutput(`ERROR: ${error.text || error.message}`);
+        showStatus(`Test failed: ${error.text || error.message}`, 'error');
+      }
+    }
+
+    async function testEmailWithInput() {
+      if (!debugEnabled) return;
+      
+      const email = document.getElementById('email').value.trim();
+      
+      if (!email) {
+        showStatus('Please enter an email first', 'error');
+        return;
+      }
+      
+      console.log('🧪 Testing with input email:', email);
+      updateDebugOutput(`Testing with input: ${email}`);
+      showStatus('Testing with input email...', 'loading');
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showStatus('Invalid email format', 'error');
+        updateDebugOutput(`INVALID EMAIL FORMAT: ${email}`);
+        return;
+      }
+      
+      const templateParams = {
+        to_email: email,
+        user_name: email.split('@')[0],
+        user_email: email,
+        login_time: new Date().toLocaleString()
+      };
+      
+      try {
+        const result = await emailjs.send(
+          EMAILJS_CONFIG.SERVICE_ID,
+          EMAILJS_CONFIG.WELCOME_TEMPLATE_ID,
+          templateParams
+        );
+        
+        console.log('✅ Success:', result);
+        updateDebugOutput(`SUCCESS: ${result.status}`);
+        showStatus(`Test email sent to ${email}!`, 'success');
+        
+      } catch (error) {
+        console.error('❌ Error:', error);
+        updateDebugOutput(`ERROR: ${error.text || error.message}`);
+        showStatus(`Test failed: ${error.text || error.message}`, 'error');
+      }
+    }
+
+    async function sendWelcomeEmail(userEmail, userName) {
+      console.log('🚀 Sending welcome email...');
+      
+      if (!userEmail || userEmail.trim() === '') {
+        console.error('❌ Email is empty or undefined');
+        showStatus('Error: Email address is empty', 'error');
+        return false;
+      }
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(userEmail)) {
+        console.error('❌ Invalid email format:', userEmail);
+        showStatus('Error: Invalid email format', 'error');
+        return false;
+      }
+      
+      showStatus('Sending welcome email...', 'loading');
+      
+      const templateParams = {
+        to_email: userEmail,
+        user_name: userName || 'User',
+        user_email: userEmail,
+        login_time: new Date().toLocaleString()
+      };
+      
+      try {
+        const result = await emailjs.send(
+          EMAILJS_CONFIG.SERVICE_ID,
+          EMAILJS_CONFIG.WELCOME_TEMPLATE_ID,
+          templateParams
+        );
+        
+        console.log('✅ Email sent successfully:', result);
+        showStatus(`Welcome email sent to ${userEmail}!`, 'success');
+        return true;
+        
+      } catch (error) {
+        console.error('❌ Email sending failed:', error);
+        
+        let errorMsg = error.text || error.message || 'Unknown error';
+        showStatus(`Email failed: ${errorMsg}`, 'error');
+        return false;
+      }
+    }
+
+    async function submitForm() {
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const name = document.getElementById('name').value.trim();
+      
+      if (!email || !password) {
+        showStatus("Email and password are required.", 'error');
+        return;
+      }
+      
+      let users = getUsers();
+
+      if (isLogin) {
+        // LOGIN LOGIC
+        if (!users[email] || users[email].password !== password) {
+          showStatus('Invalid email or password', 'error');
+        } else {
+          // Successful login
+          users[email].loginCount = (users[email].loginCount || 0) + 1;
+          users[email].lastLogin = new Date().toISOString();
+          setUsers(users);
+          localStorage.setItem('currentUser', email);
+
+          // Send welcome email
+          const emailSent = await sendWelcomeEmail(email, users[email].name || email.split('@')[0]);
+          
+          // Redirect
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 2500);
+        }
+      } else {
+        // REGISTRATION LOGIC
+        if (!validateRegistrationForm()) {
+          return;
+        }
+        
+        if (users[email]) {
+          showStatus('Email already registered', 'error');
+        } else {
+          // Create new user
+          users[email] = {
+            password: password,
+            name: name || email.split('@')[0],
+            totalValue: 0,
+            loginCount: 0,
+            createdAt: new Date().toISOString(),
+            lastLogin: null
+          };
+          setUsers(users);
+          showStatus('✅ Registration successful! You can now login.', 'success');
+          
+          // Switch to login mode after successful registration
+          setTimeout(() => {
+            toggleForm();
+            document.getElementById('email').value = email;
+          }, 2000);
+        }
+      }
+    }
+
+    // Initialize password validation when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      setupPasswordValidation();
+      
+      // Hide password strength by default (login mode)
+      document.getElementById('passwordStrength').style.display = 'none';
+    });
+  </script>
+</body>
+</html>

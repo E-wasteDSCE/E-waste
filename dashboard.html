@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard - Smart E-Waste Insight</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Open+Sans&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav>
+      <h1 class="logo">E-Waste Insight</h1>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="methodology.html">Methodology</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="dashboard-page">
+    <section class="dashboard-header">
+      <h2 id="welcome-user">Welcome!</h2>
+      <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </section>
+
+    <section class="dashboard-stats">
+      <div class="stat-card">
+        <h3>Your Personal Stats</h3>
+        <div class="stat-item">
+          <span class="stat-label">Login Count:</span>
+          <span class="stat-value" id="loginCount">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Value Recycled:</span>
+          <span class="stat-value">₹<span id="estimatedValue">0</span></span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Member Since:</span>
+          <span class="stat-value" id="memberSince">-</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Platform Total:</span>
+          <span class="stat-value">₹<span id="globalTotal">0</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="search-section">
+      <h3>Search & Sell Appliances</h3>
+      <div class="category-selector">
+        <select id="applianceCategory">
+          <option value="home">🏠 Home Appliances</option>
+          <option value="commercial">🏢 Commercial Appliances</option>
+          <option value="industrial">🏭 Industrial Appliances</option>
+        </select>
+      </div>
+      <div class="search-input">
+        <input type="text" id="applianceInput" placeholder="e.g., Microwave Oven" />
+        <button onclick="searchAppliance()">Search</button>
+      </div>
+      <div id="searchResult" class="search-result"></div>
+      <button id="sellButton" class="sell-btn" style="display:none;" onclick="sellAppliance()">💰 Sell This Appliance</button>
+    </section>
+
+    <section class="tips-section">
+      <h3>♻️ Quick Recycling Tips</h3>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <h4>🗑️ Proper Disposal</h4>
+          <p>Don't dump electronics in regular trash – use designated e-waste collection centers.</p>
+        </div>
+        <div class="tip-card">
+          <h4>🔧 Valuable Materials</h4>
+          <p>Refrigerators contain up to 20 kg of steel – recycle them responsibly for maximum value!</p>
+        </div>
+        <div class="tip-card">
+          <h4>💧 Water Protection</h4>
+          <p>Toxic metals from discarded gadgets can pollute water sources if not handled properly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="badges-section">
+      <h3>🏆 Your Achievement Badge</h3>
+      <div class="badge" id="userBadge">E-Waste Warrior</div>
+      <p class="badge-description" id="badgeDescription">Keep recycling to unlock higher badges!</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Smart E-Waste Insight | Developed by DSCE Students</p>
+  </footer>
+
+  <script>
+    // Include the same applianceData object from features.html here
+    // (Copy the entire applianceData object from features.html)
+    
+    const applianceData = {
+      // ... (same as features.html - copy the entire object)
+      home: {
+        "microwave oven": {"copper": 0.8, "aluminum": 2.5, "steel": 12, "value": "INR 1200 - 1800"},
+        "refrigerator": {"copper": 2.0, "aluminum": 4.0, "steel": 35, "value": "INR 3000 - 4000"},
+        // ... (include all appliances from features.html)
+      },
+      commercial: {
+        "photocopier": {"copper": 3.0, "aluminum": 5.0, "steel": 40, "value": "INR 4000 - 6000"},
+        // ... (include all appliances from features.html)
+      },
+      industrial: {
+        "industrial motor": {"copper": 15.0, "aluminum": 25.0, "steel": 250, "value": "INR 50000 - 70000"},
+        // ... (include all appliances from features.html)
+      }
+    };
+
+    // Per-user data functions (same as features.html)
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users') || '{}');
+    }
+    
+    function setUsers(users) {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    function getCurrentUser() {
+      const email = localStorage.getItem('currentUser');
+      if (!email) return null;
+      
+      const users = getUsers();
+      return users[email] || null;
+    }
+
+    function updateCurrentUser(updatedData) {
+      const email = localStorage.getItem('currentUser');
+      if (!email) return false;
+      
+      const users = getUsers();
+      if (users[email]) {
+        users[email] = { ...users[email], ...updatedData };
+        setUsers(users);
+        return true;
+      }
+      return false;
+    }
+
+    function calculateGlobalTotal() {
+      const users = getUsers();
+      let total = 0;
+      for (const email in users) {
+        total += users[email].totalValue || 0;
+      }
+      return total;
+    }
+
+    // Initialize Dashboard
+    const currentUser = getCurrentUser();
+    const currentUserEmail = localStorage.getItem('currentUser');
+
+    if (!currentUser || !currentUserEmail) {
+      alert("Please login first.");
+      window.location.href = "login.html";
+    } else {
+      // Display user information
+      document.getElementById("welcome-user").innerText = `Welcome back, ${currentUser.name}! 🌱`;
+      document.getElementById("loginCount").innerText = currentUser.loginCount || 0;
+      document.getElementById("estimatedValue").innerText = currentUser.totalValue || 0;
+      document.getElementById("globalTotal").innerText = calculateGlobalTotal();
+      
+      if (currentUser.createdAt) {
+        const date = new Date(currentUser.createdAt);
+        document.getElementById("memberSince").innerText = date.toLocaleDateString();
+      }
+      
+      // Set badge based on contribution
+      const badge = document.getElementById("userBadge");
+      const badgeDesc = document.getElementById("badgeDescription");
+      const userValue = currentUser.totalValue || 0;
+      
+      if (userValue >= 50000) {
+        badge.textContent = "🥇 Platinum Recycler";
+        badge.style.background = "linear-gradient(135deg, #e5e4e2 0%, #d4af37 100%)";
+        badgeDesc.textContent = "Amazing! You're a recycling champion!";
+      } else if (userValue >= 20000) {
+        badge.textContent = "🥇 Gold Recycler";
+        badge.style.background = "linear-gradient(135deg, #ffd700 0%, #ffed4e 100%)";
+        badgeDesc.textContent = "Excellent recycling efforts!";
+      } else if (userValue >= 5000) {
+        badge.textContent = "🥈 Silver Recycler";
+        badge.style.background = "linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%)";
+        badgeDesc.textContent = "Great job! Keep up the good work!";
+      } else if (userValue >= 1000) {
+        badge.textContent = "🥉 Bronze Recycler";
+        badge.style.background = "linear-gradient(135deg, #cd7f32 0%, #d2b48c 100%)";
+        badgeDesc.textContent = "Good start! Recycle more to level up!";
+      } else {
+        badge.textContent = "🌱 E-Waste Warrior";
+        badge.style.background = "linear-gradient(135deg, #90EE90 0%, #98FB98 100%)";
+        badgeDesc.textContent = "Welcome! Start recycling to earn badges!";
+      }
+    }
+
+    let currentApplianceValue = 0;
+
+    function logout() {
+      localStorage.removeItem("currentUser");
+      alert("Logged out successfully!");
+      window.location.href = "login.html";
+    }
+
+    function searchAppliance() {
+      const category = document.getElementById("applianceCategory").value;
+      const input = document.getElementById("applianceInput").value.trim().toLowerCase();
+      const result = document.getElementById("searchResult");
+      const sellButton = document.getElementById("sellButton");
+      
+      const appliances = applianceData[category];
+      const applianceData_item = appliances && appliances[input];
+      
+      if (applianceData_item) {
+        // Calculate average value
+        const valueParts = applianceData_item.value.match(/(\d+)\s*-\s*(\d+)/);
+        if (valueParts) {
+          currentApplianceValue = Math.round((parseInt(valueParts[1]) + parseInt(valueParts[2])) / 2);
+        }
+        
+        result.innerHTML = `
+          <div class="result-card">
+            <h4>${input.charAt(0).toUpperCase() + input.slice(1)} (${category.charAt(0).toUpperCase() + category.slice(1)})</h4>
+            <p><strong>Metal Content:</strong> ${applianceData_item.copper} kg Copper, ${applianceData_item.aluminum} kg Aluminum, ${applianceData_item.steel} kg Steel</p>
+            <p><strong>Estimated Value:</strong> ${applianceData_item.value}</p>
+          </div>
+        `;
+        sellButton.style.display = 'inline-block';
+      } else {
+        result.innerHTML = `<p class="not-found">No data found for "${input}" in ${category} category.</p>`;
+        sellButton.style.display = 'none';
+      }
+    }
+
+    function sellAppliance() {
+      const updated = updateCurrentUser({
+        totalValue: (currentUser.totalValue || 0) + currentApplianceValue
+      });
+      
+      if (updated) {
+        // Update displays
+        const newValue = (currentUser.totalValue || 0) + currentApplianceValue;
+        document.getElementById("estimatedValue").innerText = newValue;
+        document.getElementById("globalTotal").innerText = calculateGlobalTotal() + currentApplianceValue;
+        
+        // Update current user object
+        currentUser.totalValue = newValue;
+        
+        alert(`🎉 Appliance sold! ₹${currentApplianceValue} added to your account.`);
+        document.getElementById("sellButton").style.display = 'none';
+        
+        // Check for badge upgrade
+        location.reload(); // Refresh to update badge
+      } else {
+        alert("Error updating your account. Please try again.");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart E-Waste Insight Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Open+Sans&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="preloader"></div>
+
+  <header>
+    <nav>
+      <h1 class="logo">E-Waste Insight</h1>
+      <ul>
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="methodology.html">Methodology</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Know the Value. Protect the Planet.</h2>
+      <p>Discover the hidden value in your e-waste and make smarter, sustainable choices.</p>
+      <a href="features.html" class="btn primary">🔍 Search E-Waste Value</a>
+      <a href="about.html" class="btn secondary">📘 Learn More</a>
+      <a href="dashboard.html" class="btn">📊 Dashboard</a>
+    </div>
+    <div class="hero-animation">
+    </div>
+  </section>
+
+  <div style="text-align: right; margin: 1rem;">
+    <button onclick="logout()" style="background-color:#f0a500;color:white;padding:0.5rem 1rem;border:none;border-radius:8px;cursor:pointer;">🚪 Logout</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat">
+      <h3><span id="counter1">0</span>+</h3>
+      <p>Total Users</p>
+    </div>
+    <div class="stat">
+      <h3>₹<span id="userValue">0</span></h3>
+      <p>Platform Total Saved</p>
+    </div>
+    <div class="stat">
+      <h3>₹<span id="counter2">0</span></h3>
+      <p>Your Contribution</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Smart E-Waste Insight | Developed by DSCE Students</p>
+  </footer>
+
+  <script>
+    // ✨ NEW: Per-User Data Functions
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users') || '{}');
+    }
+
+    function getCurrentUser() {
+      const email = localStorage.getItem('currentUser');
+      if (!email) return null;
+      
+      const users = getUsers();
+      return users[email] || null;
+    }
+
+    function calculateGlobalTotal() {
+      const users = getUsers();
+      let total = 0;
+      for (const email in users) {
+        total += users[email].totalValue || 0;
+      }
+      return total;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const users = getUsers();
+      const currentUser = getCurrentUser();
+      const currentUserEmail = localStorage.getItem('currentUser');
+
+      // Calculate stats
+      const totalUsers = Object.keys(users).length || 0;
+      const globalTotal = calculateGlobalTotal();
+      const userContribution = currentUser ? (currentUser.totalValue || 0) : 0;
+
+      // Update display
+      document.getElementById('counter1').textContent = totalUsers;
+      document.getElementById('userValue').textContent = globalTotal;
+      document.getElementById('counter2').textContent = userContribution;
+
+      // Check login status
+      if (!currentUserEmail) {
+        alert("You are not logged in!");
+        // window.location.href = "login.html";
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      alert("Logged out successfully!");
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <script src="main.js"></script>
+</body>
+</html>

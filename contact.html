@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | Smart E-Waste Insight</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Open+Sans&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav>
+      <h1 class="logo">E-Waste Insight</h1>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="methodology.html">Methodology</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="contact.html" class="active">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="contact-page">
+    <section class="contact-intro">
+      <h2>Get in Touch</h2>
+      <p>Have questions or want to collaborate? Reach out to us!</p>
+    </section>
+
+    <section class="contact-form">
+      <form id="contact-form">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="from_name" required />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="from_email" required />
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5" required></textarea>
+
+        <button type="submit" class="btn primary">Send Message</button>
+      </form>
+      
+      <div id="status-message" style="margin-top: 1rem; text-align: center;"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Smart E-Waste Insight | Developed by DSCE Students</p>
+  </footer>
+
+  <!-- EmailJS Script -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  
+  <script>
+    // EmailJS Configuration - REPLACE WITH YOUR ACTUAL VALUES
+    const EMAILJS_CONFIG = {
+      PUBLIC_KEY: 'kjSCTH3v_7RWORmlQ',              // Replace with your public key
+      SERVICE_ID: 'service_mpiy9i8',              // Replace with your service ID
+      CONTACT_TEMPLATE_ID: 'template_s39cvcr' // Replace with contact template ID
+    };
+
+    // Initialize EmailJS
+    (function() {
+      emailjs.init({
+        publicKey: EMAILJS_CONFIG.PUBLIC_KEY,
+      });
+    })();
+
+    // Handle form submission
+    document.getElementById('contact-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      
+      const statusMessage = document.getElementById('status-message');
+      const submitButton = this.querySelector('button[type="submit"]');
+      
+      // Show loading state
+      submitButton.disabled = true;
+      submitButton.textContent = 'Sending...';
+      statusMessage.innerHTML = '<p style="color: #f0a500;">Sending your message...</p>';
+
+      // Send email using EmailJS
+      emailjs.sendForm(
+        EMAILJS_CONFIG.SERVICE_ID,
+        EMAILJS_CONFIG.CONTACT_TEMPLATE_ID,
+        this
+      )
+      .then(function(response) {
+        console.log('SUCCESS!', response.status, response.text);
+        statusMessage.innerHTML = '<p style="color: #00a896;">✅ Message sent successfully! We\'ll get back to you soon.</p>';
+        document.getElementById('contact-form').reset();
+      })
+      .catch(function(error) {
+        console.error('FAILED...', error);
+        statusMessage.innerHTML = '<p style="color: #f05454;">❌ Failed to send message. Please try again.</p>';
+      })
+      .finally(function() {
+        // Reset button state
+        submitButton.disabled = false;
+        submitButton.textContent = 'Send Message';
+      });
+    });
+  </script>
+</body>
+</html>

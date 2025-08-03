@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features | Smart E-Waste Insight</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Open+Sans&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav>
+      <h1 class="logo">E-Waste Insight</h1>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="features.html" class="active">Features</a></li>
+        <li><a href="methodology.html">Methodology</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="features-page">
+    <section class="feature-intro">
+      <h2>Explore E-Waste Value</h2>
+      <p>Search for appliances across different categories and discover their estimated recyclable metal value.</p>
+    </section>
+
+    <section class="search-section">
+      <div class="category-selector">
+        <label for="categorySelect">Category:</label>
+        <select id="categorySelect" onchange="updatePlaceholder()">
+          <option value="home">🏠 Home Appliances</option>
+          <option value="commercial">🏢 Commercial Appliances</option>
+          <option value="industrial">🏭 Industrial Appliances</option>
+        </select>
+      </div>
+      
+      <div class="search-input">
+        <input type="text" id="productSearch" placeholder="Enter appliance name (e.g., Microwave Oven)" list="applianceList" />
+        <datalist id="applianceList">
+          <!-- Will be populated dynamically -->
+        </datalist>
+        <button onclick="searchProduct()">Search</button>
+      </div>
+    </section>
+
+    <section class="results-section" id="resultsSection">
+      <!-- Results will be dynamically injected here -->
+    </section>
+    
+    <div class="sell-section">
+      <button id="sellButton" style="display:none;" onclick="sellItem()">💰 Sell This Appliance</button>
+      <p id="sellMessage" style="display:none; margin-top:1rem; font-style:italic; color:#666;"></p>
+    </div>
+
+    <section class="appliance-categories">
+      <h3>Browse by Category</h3>
+      <div class="category-grid">
+        <div class="category-card" onclick="showCategory('home')">
+          <h4>🏠 Home Appliances</h4>
+          <p>Kitchen, laundry, electronics, and household items</p>
+        </div>
+        <div class="category-card" onclick="showCategory('commercial')">
+          <h4>🏢 Commercial Appliances</h4>
+          <p>Office equipment, restaurant gear, and business systems</p>
+        </div>
+        <div class="category-card" onclick="showCategory('industrial')">
+          <h4>🏭 Industrial Appliances</h4>
+          <p>Manufacturing equipment, heavy machinery, and industrial systems</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="insight-section">
+      <h3>Why Recycle E-Waste?</h3>
+      <div class="insight-grid">
+        <div class="insight-card">
+          <h4>🌍 Environmental Protection</h4>
+          <p>Prevents toxic substances like lead, mercury, and cadmium from polluting water sources and ecosystems.</p>
+        </div>
+        <div class="insight-card">
+          <h4>♻️ Resource Recovery</h4>
+          <p>Recovers valuable materials like copper, aluminum, and steel for reuse in new products.</p>
+        </div>
+        <div class="insight-card">
+          <h4>💰 Economic Value</h4>
+          <p>Transforms waste into valuable resources, creating economic opportunities in the recycling industry.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Smart E-Waste Insight | Developed by DSCE Students</p>
+  </footer>
+
+  <script>
+    // ✨ EXPANDED APPLIANCE DATABASE
+    const applianceData = {
+      home: {
+        // Kitchen Appliances
+        "microwave oven": {"copper": 0.8, "aluminum": 2.5, "steel": 12, "value": "INR 1200 - 1800"},
+        "refrigerator": {"copper": 2.0, "aluminum": 4.0, "steel": 35, "value": "INR 3000 - 4000"},
+        "dishwasher": {"copper": 1.2, "aluminum": 3.0, "steel": 22, "value": "INR 2200 - 2800"},
+        "electric stove": {"copper": 0.6, "aluminum": 1.5, "steel": 18, "value": "INR 1800 - 2400"},
+        "toaster": {"copper": 0.3, "aluminum": 0.8, "steel": 2, "value": "INR 200 - 400"},
+        "blender": {"copper": 0.2, "aluminum": 0.5, "steel": 1, "value": "INR 150 - 300"},
+        
+        // Laundry
+        "washing machine": {"copper": 1.5, "aluminum": 3.0, "steel": 25, "value": "INR 2500 - 3000"},
+        "dryer": {"copper": 1.0, "aluminum": 2.2, "steel": 20, "value": "INR 2000 - 2600"},
+        
+        // Climate Control
+        "air conditioner": {"copper": 3.5, "aluminum": 6.0, "steel": 28, "value": "INR 4500 - 6000"},
+        "space heater": {"copper": 0.4, "aluminum": 1.0, "steel": 4, "value": "INR 400 - 600"},
+        "ceiling fan": {"copper": 0.8, "aluminum": 1.2, "steel": 3, "value": "INR 300 - 500"},
+        
+        // Electronics
+        "television": {"copper": 0.6, "aluminum": 1.8, "steel": 8, "value": "INR 800 - 1400"},
+        "laptop": {"copper": 0.5, "aluminum": 1.0, "steel": 2, "value": "INR 1000 - 1500"},
+        "desktop computer": {"copper": 1.2, "aluminum": 2.5, "steel": 8, "value": "INR 1500 - 2200"},
+        "mobile phone": {"copper": 0.03, "aluminum": 0.02, "steel": 0.01, "value": "INR 300 - 700"},
+        "tablet": {"copper": 0.15, "aluminum": 0.25, "steel": 0.1, "value": "INR 400 - 800"},
+        "router": {"copper": 0.2, "aluminum": 0.3, "steel": 0.5, "value": "INR 200 - 400"},
+        
+        // Water Systems
+        "water heater": {"copper": 2.5, "aluminum": 3.0, "steel": 45, "value": "INR 3500 - 4500"},
+        "water purifier": {"copper": 0.5, "aluminum": 1.0, "steel": 3, "value": "INR 500 - 800"}
+      },
+      
+      commercial: {
+        // Office Equipment
+        "photocopier": {"copper": 3.0, "aluminum": 5.0, "steel": 40, "value": "INR 4000 - 6000"},
+        "printer": {"copper": 0.8, "aluminum": 1.5, "steel": 6, "value": "INR 600 - 1000"},
+        "scanner": {"copper": 0.4, "aluminum": 0.8, "steel": 3, "value": "INR 300 - 500"},
+        "shredder": {"copper": 0.6, "aluminum": 1.0, "steel": 8, "value": "INR 500 - 800"},
+        
+        // Kitchen/Restaurant
+        "commercial refrigerator": {"copper": 4.0, "aluminum": 8.0, "steel": 80, "value": "INR 8000 - 12000"},
+        "commercial oven": {"copper": 2.5, "aluminum": 4.0, "steel": 60, "value": "INR 6000 - 9000"},
+        "commercial dishwasher": {"copper": 3.0, "aluminum": 5.0, "steel": 45, "value": "INR 5000 - 7500"},
+        "ice machine": {"copper": 2.0, "aluminum": 3.5, "steel": 25, "value": "INR 3000 - 4500"},
+        
+        // HVAC
+        "commercial ac unit": {"copper": 8.0, "aluminum": 15.0, "steel": 60, "value": "INR 12000 - 18000"},
+        "ventilation system": {"copper": 5.0, "aluminum": 10.0, "steel": 40, "value": "INR 8000 - 12000"},
+        
+        // Electronics
+        "pos system": {"copper": 0.5, "aluminum": 1.0, "steel": 4, "value": "INR 500 - 800"},
+        "security camera": {"copper": 0.3, "aluminum": 0.5, "steel": 1, "value": "INR 200 - 400"},
+        "cash register": {"copper": 0.8, "aluminum": 1.2, "steel": 5, "value": "INR 600 - 1000"},
+        
+        // Cleaning
+        "vacuum cleaner": {"copper": 1.0, "aluminum": 2.0, "steel": 8, "value": "INR 800 - 1200"},
+        "floor polisher": {"copper": 1.5, "aluminum": 2.5, "steel": 12, "value": "INR 1200 - 1800"}
+      },
+      
+      industrial: {
+        // Manufacturing
+        "industrial motor": {"copper": 15.0, "aluminum": 25.0, "steel": 250, "value": "INR 50000 - 70000"},
+        "conveyor system": {"copper": 8.0, "aluminum": 15.0, "steel": 200, "value": "INR 30000 - 45000"},
+        "welding machine": {"copper": 5.0, "aluminum": 8.0, "steel": 80, "value": "INR 15000 - 25000"},
+        "compressor": {"copper": 6.0, "aluminum": 10.0, "steel": 120, "value": "INR 20000 - 30000"},
+        "generator": {"copper": 12.0, "aluminum": 20.0, "steel": 180, "value": "INR 40000 - 60000"},
+        
+        // IT Infrastructure
+        "server rack": {"copper": 8.0, "aluminum": 15.0, "steel": 100, "value": "INR 25000 - 40000"},
+        "network switch": {"copper": 2.0, "aluminum": 3.0, "steel": 15, "value": "INR 3000 - 5000"},
+        "ups system": {"copper": 4.0, "aluminum": 6.0, "steel": 40, "value": "INR 8000 - 12000"},
+        
+        // Heavy Equipment
+        "transformer": {"copper": 25.0, "aluminum": 40.0, "steel": 300, "value": "INR 80000 - 120000"},
+        "electric panel": {"copper": 3.0, "aluminum": 5.0, "steel": 30, "value": "INR 5000 - 8000"},
+        "industrial pump": {"copper": 4.0, "aluminum": 6.0, "steel": 60, "value": "INR 10000 - 15000"},
+        
+        // Specialized
+        "mri machine": {"copper": 20.0, "aluminum": 30.0, "steel": 200, "value": "INR 100000 - 150000"},
+        "x-ray machine": {"copper": 8.0, "aluminum": 12.0, "steel": 80, "value": "INR 25000 - 40000"},
+        "laboratory equipment": {"copper": 3.0, "aluminum": 5.0, "steel": 25, "value": "INR 5000 - 8000"}
+      }
+    };
+
+    // ✨ Per-User Data Functions (same as before)
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users') || '{}');
+    }
+    
+    function setUsers(users) {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    function getCurrentUser() {
+      const email = localStorage.getItem('currentUser');
+      if (!email) return null;
+      
+      const users = getUsers();
+      return users[email] || null;
+    }
+
+    function updateCurrentUser(updatedData) {
+      const email = localStorage.getItem('currentUser');
+      if (!email) return false;
+      
+      const users = getUsers();
+      if (users[email]) {
+        users[email] = { ...users[email], ...updatedData };
+        setUsers(users);
+        return true;
+      }
+      return false;
+    }
+
+    let currentApplianceValue = 0;
+    let currentApplianceName = '';
+
+    // Update placeholder and datalist based on selected category
+    function updatePlaceholder() {
+      const category = document.getElementById("categorySelect").value;
+      const input = document.getElementById("productSearch");
+      const datalist = document.getElementById("applianceList");
+      
+      // Clear previous results
+      document.getElementById("resultsSection").innerHTML = '';
+      document.getElementById("sellButton").style.display = 'none';
+      
+      // Update placeholder
+      const placeholders = {
+        home: "Enter appliance name (e.g., Microwave Oven)",
+        commercial: "Enter appliance name (e.g., Photocopier)",
+        industrial: "Enter appliance name (e.g., Industrial Motor)"
+      };
+      input.placeholder = placeholders[category];
+      
+      // Update datalist options
+      datalist.innerHTML = '';
+      const appliances = applianceData[category];
+      for (const appliance in appliances) {
+        const option = document.createElement('option');
+        option.value = appliance.charAt(0).toUpperCase() + appliance.slice(1);
+        datalist.appendChild(option);
+      }
+    }
+
+    function searchProduct() {
+      const category = document.getElementById("categorySelect").value;
+      const input = document.getElementById("productSearch").value.trim().toLowerCase();
+      const appliances = applianceData[category];
+      const result = appliances && appliances[input];
+      const section = document.getElementById("resultsSection");
+      const sellButton = document.getElementById("sellButton");
+      const sellMessage = document.getElementById("sellMessage");
+
+      if (result) {
+        // Calculate average value for selling
+        const valueParts = result.value.match(/(\d+)\s*-\s*(\d+)/);
+        if (valueParts) {
+          const lowValue = parseInt(valueParts[1]);
+          const highValue = parseInt(valueParts[2]);
+          currentApplianceValue = Math.round((lowValue + highValue) / 2);
+        } else {
+          currentApplianceValue = 1000; // fallback
+        }
+        
+        currentApplianceName = input;
+        
+        const categoryLabels = {
+          home: "🏠 Home Appliance",
+          commercial: "🏢 Commercial Appliance", 
+          industrial: "🏭 Industrial Appliance"
+        };
+        
+        section.innerHTML = `
+          <div class="result-card">
+            <div class="result-header">
+              <h3>${categoryLabels[category]}</h3>
+              <h2>${input.charAt(0).toUpperCase() + input.slice(1)}</h2>
+            </div>
+            <div class="metal-content">
+              <h4>Estimated Metal Content</h4>
+              <ul>
+                <li><span class="metal copper">Copper:</span> ${result.copper} kg</li>
+                <li><span class="metal aluminum">Aluminum:</span> ${result.aluminum} kg</li>
+                <li><span class="metal steel">Steel:</span> ${result.steel} kg</li>
+              </ul>
+            </div>
+            <div class="value-estimate">
+              <h4>Estimated Recyclable Value</h4>
+              <p class="value">${result.value}</p>
+            </div>
+          </div>
+        `;
+        
+        sellButton.style.display = 'inline-block';
+        sellMessage.style.display = 'block';
+        sellMessage.textContent = `Sell for approximately ₹${currentApplianceValue} (average value)`;
+        
+      } else {
+        section.innerHTML = `
+          <div class="not-found">
+            <h3>❌ No Data Found</h3>
+            <p>Sorry, no data for "<strong>${input}</strong>" in <strong>${category}</strong> category.</p>
+            <p>Try searching for a different appliance or check another category.</p>
+          </div>
+        `;
+        sellButton.style.display = 'none';
+        sellMessage.style.display = 'none';
+      }
+    }
+
+    function sellItem() {
+      const currentUser = getCurrentUser();
+      const currentUserEmail = localStorage.getItem('currentUser');
+      
+      if (!currentUser || !currentUserEmail) {
+        alert("Please login first to sell items!");
+        window.location.href = "login.html";
+        return;
+      }
+
+      // Add value to current user only
+      const updated = updateCurrentUser({
+        totalValue: (currentUser.totalValue || 0) + currentApplianceValue
+      });
+      
+      if (updated) {
+        alert(`🎉 Sold! ₹${currentApplianceValue} added to your account for ${currentApplianceName}.`);
+        document.getElementById('sellButton').style.display = 'none';
+        document.getElementById('sellMessage').innerHTML = `
+          <span style="color: #00a896; font-weight: bold;">
+            ✅ Successfully sold! Check your dashboard for updated stats.
+          </span>
+        `;
+      } else {
+        alert("Error updating your account. Please try again.");
+      }
+    }
+
+    function showCategory(category) {
+      document.getElementById("categorySelect").value = category;
+      updatePlaceholder();
+      document.getElementById("productSearch").focus();
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+      updatePlaceholder();
+    });
+  </script>
+</body>
+</html>
